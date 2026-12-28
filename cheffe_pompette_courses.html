@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#A6413B" />
+  <title>Cheffe Pompette — Liste de courses</title>
+  <style>
+    :root {
+      --bg: #FAF6F2;
+      --card: #FFFFFF;
+      --burgundy: #A6413B;
+      --burgundy-dark: #87322D;
+      --rose: #A75E6F;
+      --rose-tint: #F7ECEF;
+      --sage: #EBF1EC;
+      --sage-border: #8FA694;
+      --text: #2B2120;
+      --muted: #7D726E;
+      --border: #E5DCD5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--burgundy) 0%, #8E3631 100%);
+      color: #fff;
+      padding: 22px 18px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 3px 12px rgba(43, 33, 32, 0.14);
+    }
+
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin: 0 0 4px 0;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      opacity: 0.92;
+      margin: 0;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #FFFFFF;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-top: 6px;
+      opacity: 0.95;
+    }
+
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(43, 33, 32, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 15px;
+      background: var(--rose-tint);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .card-header.sage {
+      background: var(--sage);
+      border-bottom-color: var(--sage-border);
+    }
+
+    .card-title {
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--burgundy);
+      margin: 0;
+    }
+
+    .card-header.sage .card-title {
+      color: #3E5443;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--rose);
+      background: #fff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #E2CDD3;
+    }
+
+    .menu-list {
+      margin: 0;
+      padding: 12px 18px 14px 32px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .menu-list li {
+      margin-bottom: 4px;
+    }
+
+    .items-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-bottom: 1px solid #F1EAE4;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-row:active {
+      background: #FBF7F4;
+    }
+
+    .item-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--burgundy);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-size: 0.96rem;
+      font-weight: 500;
+      display: block;
+      transition: color 0.15s ease;
+    }
+
+    .item-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .item-qty {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--burgundy);
+      background: var(--rose-tint);
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .item-row.done .item-name,
+    .item-row.done .item-note {
+      text-decoration: line-through;
+      color: #A69C98;
+    }
+
+    .item-row.done .item-qty {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    .memo-box {
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #2B3A2E;
+      margin-bottom: 14px;
+    }
+
+    .memo-box strong {
+      color: #233326;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn.primary {
+      background: var(--burgundy);
+      color: #fff;
+      border-color: var(--burgundy);
+    }
+
+    .btn.active {
+      background: var(--rose);
+      color: #fff;
+      border-color: var(--rose);
+    }
+
+    .delete-btn {
+      display: none;
+      background: #FCEAEA;
+      color: var(--burgundy);
+      border: 1px solid #E5B9B7;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    body.edit-mode .delete-btn {
+      display: inline-block;
+    }
+
+    .add-panel {
+      display: none;
+      background: #fff;
+      border: 2px dashed var(--rose);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    body.edit-mode .add-panel {
+      display: block;
+    }
+
+    .add-panel h3 {
+      margin: 0 0 10px 0;
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      color: var(--burgundy);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-row input,
+    .form-row select {
+      flex: 1;
+      min-width: 120px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: var(--bg);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 class="brand">Cheffe Pompette</h1>
+    <p class="subtitle" id="session-subtitle">Liste de courses • Batch cooking à domicile</p>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="progress-text">
+      <span id="progress-label">0 / 0 articles</span>
+      <span id="progress-pct">0 %</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <button class="btn" id="btn-edit">✏️ Mode Cheffe</button>
+      <button class="btn" id="btn-copy">📋 Copier SMS</button>
+      <button class="btn" id="btn-reset">↺ Tout décocher</button>
+    </div>
+
+    <section class="add-panel" id="add-panel">
+      <h3>Ajouter un produit à la liste</h3>
+      <div class="form-row">
+        <select id="new-category">
+          <option value="Fruits & Légumes">Fruits & Légumes</option>
+          <option value="Boucherie / Poisson / Végé">Boucherie / Poisson / Végé</option>
+          <option value="Crèmerie & Œufs">Crèmerie & Œufs</option>
+          <option value="Épicerie salée & Féculents">Épicerie salée & Féculents</option>
+          <option value="Épicerie sucrée / Boulangerie">Épicerie sucrée / Boulangerie</option>
+          <option value="Placards (à vérifier)">Placards (à vérifier)</option>
+        </select>
+        <input type="text" id="new-qty" placeholder="Quantité (ex. 500 g)" />
+      </div>
+      <div class="form-row">
+        <input type="text" id="new-name" placeholder="Nom du produit (ex. Carottes des sables)" />
+      </div>
+      <div class="form-row">
+        <input type="text" id="new-note" placeholder="Note / astuce (optionnel)" />
+      </div>
+      <button class="btn primary" style="width: 100%;" id="btn-add">+ Ajouter à la liste</button>
+    </section>
+
+    <section class="card" id="menu-card">
+      <div class="card-header" id="menu-toggle">
+        <h2 class="card-title">Au menu de la session</h2>
+        <span class="badge" id="menu-badge">Masquer</span>
+      </div>
+      <ol class="menu-list" id="menu-list">
+        <li>[Nom du plat 1 — ex. Velouté de butternut rôti & noisettes]</li>
+        <li>[Nom du plat 2 — ex. Parmentier de canard façon bistrot]</li>
+        <li>[Nom du plat 3 — ex. Curry de pois chiches & épinards]</li>
+      </ol>
+    </section>
+
+    <div id="categories-container"></div>
+
+    <div class="memo-box">
+      <strong>Mémo avant mon arrivée :</strong> évier et lave-vaisselle vides, place dégagée dans le réfrigérateur (et congélateur si besoin), contenants propres et hermétiques, four et plaques de cuisson fonctionnels, ustensiles habituels et <strong>torchons propres</strong>.<br /><br />
+      Un doute en rayon ? Envoyez-moi un petit SMS avant de passer en caisse !
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "cheffe_pompette_courses_v1";
+
+    const DEFAULT_ITEMS = [
+      { id: 1, category: "Fruits & Légumes", name: "Carottes des sables", qty: "600 g", note: "", done: false },
+      { id: 2, category: "Fruits & Légumes", name: "Courge butternut", qty: "1 pièce", note: "Environ 1 kg", done: false },
+      { id: 3, category: "Fruits & Légumes", name: "Épinards frais", qty: "400 g", note: "", done: false },
+      { id: 4, category: "Fruits & Légumes", name: "Persil plat", qty: "1 botte", note: "", done: false },
+      { id: 5, category: "Boucherie / Poisson / Végé", name: "Effiloché / cuisses de canard confites", qty: "4 pièces", note: "Ou selon nombre de parts", done: false },
+      { id: 6, category: "Crèmerie & Œufs", name: "Crème liquide entière", qty: "20 cl", note: "", done: false },
+      { id: 7, category: "Crèmerie & Œufs", name: "Beurre doux", qty: "1 plaquette", note: "", done: false },
+      { id: 8, category: "Crèmerie & Œufs", name: "Œufs frais", qty: "6", note: "", done: false },
+      { id: 9, category: "Épicerie salée & Féculents", name: "Pois chiches cuits", qty: "2 bocaux", note: "Rincés & égouttés", done: false },
+      { id: 10, category: "Épicerie salée & Féculents", name: "Lait de coco", qty: "400 ml", note: "", done: false },
+      { id: 11, category: "Épicerie salée & Féculents", name: "Noisettes entières", qty: "80 g", note: "", done: false },
+      { id: 12, category: "Placards (à vérifier)", name: "Huile d'olive / neutre", qty: "—", note: "Ne pas racheter si déjà là", done: false },
+      { id: 13, category: "Placards (à vérifier)", name: "Sel & poivre", qty: "—", note: "", done: false },
+      { id: 14, category: "Placards (à vérifier)", name: "Ail, oignon, échalote", qty: "—", note: "", done: false },
+      { id: 15, category: "Placards (à vérifier)", name: "Épices (curry, muscade)", qty: "—", note: "Vérifier le fond de placard", done: false }
+    ];
+
+    const CATEGORY_ORDER = [
+      "Fruits & Légumes",
+      "Boucherie / Poisson / Végé",
+      "Crèmerie & Œufs",
+      "Épicerie salée & Féculents",
+      "Épicerie sucrée / Boulangerie",
+      "Placards (à vérifier)"
+    ];
+
+    let items = loadItems();
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+    }
+
+    function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function updateProgress() {
+      const total = items.length;
+      const done = items.filter(i => i.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("progress-bar").style.width = pct + "%";
+      document.getElementById("progress-label").textContent = `${done} / ${total} articles cochés`;
+      document.getElementById("progress-pct").textContent = `${pct} %`;
+    }
+
+    function render() {
+      const container = document.getElementById("categories-container");
+      container.innerHTML = "";
+
+      CATEGORY_ORDER.forEach(cat => {
+        const catItems = items.filter(i => i.category === cat);
+        if (!catItems.length) return;
+
+        const doneCount = catItems.filter(i => i.done).length;
+        const card = document.createElement("section");
+        card.className = "card";
+
+        const header = document.createElement("div");
+        header.className = "card-header" + (cat.startsWith("Placards") ? " sage" : "");
+        header.innerHTML = `
+          <h2 class="card-title">${cat}</h2>
+          <span class="badge">${doneCount}/${catItems.length}</span>
+        `;
+
+        const ul = document.createElement("ul");
+        ul.className = "items-list";
+
+        catItems.forEach(item => {
+          const li = document.createElement("li");
+          li.className = "item-row" + (item.done ? " done" : "");
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = item.done;
+          cb.addEventListener("change", (e) => {
+            e.stopPropagation();
+            item.done = cb.checked;
+            saveItems();
+            render();
+          });
+
+          const info = document.createElement("div");
+          info.className = "item-info";
+          info.innerHTML = `
+            <span class="item-name">${escapeHtml(item.name)}</span>
+            ${item.note ? `<span class="item-note">${escapeHtml(item.note)}</span>` : ""}
+          `;
+
+          const qty = document.createElement("span");
+          qty.className = "item-qty";
+          qty.textContent = item.qty || "—";
+
+          const del = document.createElement("button");
+          del.className = "delete-btn";
+          del.textContent = "✕";
+          del.title = "Supprimer";
+          del.addEventListener("click", (e) => {
+            e.stopPropagation();
+            items = items.filter(x => x.id !== item.id);
+            saveItems();
+            render();
+            showToast("Article supprimé");
+          });
+
+          li.appendChild(cb);
+          li.appendChild(info);
+          li.appendChild(qty);
+          li.appendChild(del);
+
+          li.addEventListener("click", () => {
+            item.done = !item.done;
+            saveItems();
+            render();
+          });
+
+          ul.appendChild(li);
+        });
+
+        card.appendChild(header);
+        card.appendChild(ul);
+        container.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Toggle menu
+    const menuToggle = document.getElementById("menu-toggle");
+    const menuList = document.getElementById("menu-list");
+    const menuBadge = document.getElementById("menu-badge");
+    menuToggle.addEventListener("click", () => {
+      const hidden = menuList.style.display === "none";
+      menuList.style.display = hidden ? "block" : "none";
+      menuBadge.textContent = hidden ? "Masquer" : "Afficher";
+    });
+
+    // Mode Cheffe (édition)
+    const btnEdit = document.getElementById("btn-edit");
+    btnEdit.addEventListener("click", () => {
+      document.body.classList.toggle("edit-mode");
+      btnEdit.classList.toggle("active");
+    });
+
+    // Ajouter un produit
+    document.getElementById("btn-add").addEventListener("click", () => {
+      const category = document.getElementById("new-category").value;
+      const name = document.getElementById("new-name").value.trim();
+      const qty = document.getElementById("new-qty").value.trim() || "1";
+      const note = document.getElementById("new-note").value.trim();
+
+      if (!name) {
+        showToast("Indique un nom de produit");
+        return;
+      }
+
+      items.push({
+        id: Date.now(),
+        category,
+        name,
+        qty,
+        note,
+        done: false
+      });
+
+      document.getElementById("new-name").value = "";
+      document.getElementById("new-qty").value = "";
+      document.getElementById("new-note").value = "";
+
+      saveItems();
+      render();
+      showToast("Article ajouté !");
+    });
+
+    // Tout décocher
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      items.forEach(i => { i.done = false; });
+      saveItems();
+      render();
+      showToast("Toutes les cases ont été décochées");
+    });
+
+    // Copier SMS
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+      const remaining = items.filter(i => !i.done);
+      const lines = ["Liste de courses — Cheffe Pompette", ""];
+      CATEGORY_ORDER.forEach(cat => {
+        const list = remaining.filter(i => i.category === cat);
+        if (list.length) {
+          lines.push(`• ${cat} :`);
+          list.forEach(i => lines.push(`  - ${i.qty} ${i.name}`));
+          lines.push("");
+        }
+      });
+      const text = lines.join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Liste copiée pour SMS !");
+      } catch (e) {
+        showToast("Copie non supportée sur ce navigateur");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
